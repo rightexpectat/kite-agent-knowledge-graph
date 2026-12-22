@@ -43,6 +43,13 @@ export interface ExecutionRecord {
 const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
 const NONCE_PATTERN = /^[0-9a-fA-F]{16,}$/;
 
+/**
+ * Runtime guard for X402PaymentRequirement payloads received from untrusted
+ * callers. Enforces scheme/network literals, positive integer chainId, valid
+ * 0x-prefixed addresses, positive bigint amount, hex nonce, and positive
+ * finite expiry to prevent malformed payment requirements from reaching
+ * settlement logic.
+ */
 export function isValidX402PaymentRequirement(
   value: unknown
 ): value is X402PaymentRequirement {
@@ -77,6 +84,11 @@ export function isValidX402PaymentRequirement(
   return true;
 }
 
+/**
+ * Runtime guard for X402Receipt payloads. Validates non-empty receiptId and
+ * signature, 0x-prefixed payer/payee addresses, positive bigint amount,
+ * positive finite timestamp, and optional non-negative integer blockNumber.
+ */
 export function isValidX402Receipt(value: unknown): value is X402Receipt {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -106,6 +118,11 @@ export function isValidX402Receipt(value: unknown): value is X402Receipt {
   return true;
 }
 
+/**
+ * Assertion wrapper that throws a descriptive error when the payment
+ * requirement fails validation. Useful at protocol boundaries where a
+ * malformed payload should abort execution immediately.
+ */
 export function assertValidX402PaymentRequirement(
   value: unknown
 ): asserts value is X402PaymentRequirement {
@@ -114,6 +131,10 @@ export function assertValidX402PaymentRequirement(
   }
 }
 
+/**
+ * Assertion wrapper that throws a descriptive error when the receipt fails
+ * validation. Useful before persisting or forwarding receipts.
+ */
 export function assertValidX402Receipt(
   value: unknown
 ): asserts value is X402Receipt {
