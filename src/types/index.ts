@@ -39,3 +39,85 @@ export interface ExecutionRecord {
   payloadDigest: string;
   receipt?: X402Receipt;
 }
+
+const ADDRESS_PATTERN = /^0x[0-9a-fA-F]{40}$/;
+const NONCE_PATTERN = /^[0-9a-fA-F]{16,}$/;
+
+export function isValidX402PaymentRequirement(
+  value: unknown
+): value is X402PaymentRequirement {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const req = value as Partial<X402PaymentRequirement>;
+  if (req.scheme !== "x402") {
+    return false;
+  }
+  if (req.network !== "kite-testnet" && req.network !== "kite-mainnet") {
+    return false;
+  }
+  if (typeof req.chainId !== "number" || !Number.isInteger(req.chainId) || req.chainId <= 0) {
+    return false;
+  }
+  if (typeof req.payee !== "string" || !ADDRESS_PATTERN.test(req.payee)) {
+    return false;
+  }
+  if (typeof req.tokenAddress !== "string" || !ADDRESS_PATTERN.test(req.tokenAddress)) {
+    return false;
+  }
+  if (typeof req.amount !== "bigint" || req.amount <= 0n) {
+    return false;
+  }
+  if (typeof req.nonce !== "string" || !NONCE_PATTERN.test(req.nonce)) {
+    return false;
+  }
+  if (typeof req.expiry !== "number" || !Number.isFinite(req.expiry) || req.expiry <= 0) {
+    return false;
+  }
+  return true;
+}
+
+export function isValidX402Receipt(value: unknown): value is X402Receipt {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const receipt = value as Partial<X402Receipt>;
+  if (typeof receipt.receiptId !== "string" || receipt.receiptId.length === 0) {
+    return false;
+  }
+  if (typeof receipt.payer !== "string" || !ADDRESS_PATTERN.test(receipt.payer)) {
+    return false;
+  }
+  if (typeof receipt.payee !== "string" || !ADDRESS_PATTERN.test(receipt.payee)) {
+    return false;
+  }
+  if (typeof receipt.amount !== "bigint" || receipt.amount <= 0n) {
+    return false;
+  }
+  if (typeof receipt.signature !== "string" || receipt.signature.length === 0) {
+    return false;
+  }
+  if (typeof receipt.timestamp !== "number" || !Number.isFinite(receipt.timestamp) || receipt.timestamp <= 0) {
+    return false;
+  }
+  if (receipt.blockNumber !== undefined && (typeof receipt.blockNumber !== "number" || !Number.isInteger(receipt.blockNumber) || receipt.blockNumber < 0)) {
+    return false;
+  }
+  return true;
+}
+
+export function assertValidX402PaymentRequirement(
+  value: unknown
+): asserts value is X402PaymentRequirement {
+  if (!isValidX402PaymentRequirement(value)) {
+    throw new Error("Invalid X402PaymentRequirement: malformed or out-of-range fields");
+  }
+}
+
+export function assertValidX402Receipt(
+  value: unknown
+): asserts value is X402Receipt {
+  if (!isValidX402Receipt(value)) {
+    throw new Error("Invalid X402Receipt: malformed or out-of-range fields");
+  }
+}
