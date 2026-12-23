@@ -21,6 +21,10 @@ export class AgentKnowledgeGraph {
   }
 
   public processOperation(payload: Record<string, unknown>, receipt?: X402Receipt): ExecutionRecord {
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new TypeError("[AgentKnowledgeGraph] payload must be a non-null object");
+    }
+
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
     const payloadStr = JSON.stringify(payload);
     const digest = crypto.createHash("sha256").update(payloadStr).digest("hex");
@@ -38,6 +42,9 @@ export class AgentKnowledgeGraph {
   }
 
   public getRecord(id: string): ExecutionRecord | undefined {
+    if (typeof id !== "string" || id.length === 0) {
+      return undefined;
+    }
     return this.records.get(id);
   }
 
