@@ -26,8 +26,7 @@ export class AgentKnowledgeGraph {
     }
 
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
-    const payloadStr = JSON.stringify(payload);
-    const digest = crypto.createHash("sha256").update(payloadStr).digest("hex");
+    const digest = this.computePayloadDigest(payload);
 
     const record: ExecutionRecord = {
       id,
@@ -39,6 +38,17 @@ export class AgentKnowledgeGraph {
 
     this.records.set(id, record);
     return record;
+  }
+
+  public computePayloadDigest(payload: Record<string, unknown>): string {
+    if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
+      throw new TypeError("[AgentKnowledgeGraph] payload must be a non-null object");
+    }
+    const payloadStr = JSON.stringify(payload);
+    if (payloadStr === undefined || payloadStr.length === 0) {
+      throw new TypeError("[AgentKnowledgeGraph] payload must be serializable to a non-empty string");
+    }
+    return crypto.createHash("sha256").update(payloadStr).digest("hex");
   }
 
   public getRecord(id: string): ExecutionRecord | undefined {
