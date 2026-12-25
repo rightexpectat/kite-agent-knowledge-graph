@@ -12,6 +12,12 @@ export class AgentKnowledgeGraph {
   private readonly paymentHandler: X402PaymentHandler;
 
   constructor(config: AgentConfig, privateKey: string) {
+    if (config === null || typeof config !== "object" || Array.isArray(config)) {
+      throw new TypeError("[AgentKnowledgeGraph] config must be a non-null object");
+    }
+    if (typeof privateKey !== "string" || privateKey.length === 0) {
+      throw new TypeError("[AgentKnowledgeGraph] privateKey must be a non-empty string");
+    }
     this.config = config;
     this.paymentHandler = new X402PaymentHandler(privateKey, config.accountAddress);
   }
@@ -23,6 +29,9 @@ export class AgentKnowledgeGraph {
   public processOperation(payload: Record<string, unknown>, receipt?: X402Receipt): ExecutionRecord {
     if (payload === null || typeof payload !== "object" || Array.isArray(payload)) {
       throw new TypeError("[AgentKnowledgeGraph] payload must be a non-null object");
+    }
+    if (receipt !== undefined && (receipt === null || typeof receipt !== "object" || Array.isArray(receipt))) {
+      throw new TypeError("[AgentKnowledgeGraph] receipt must be a non-null object when provided");
     }
 
     const id = `op_${crypto.randomBytes(8).toString("hex")}`;
