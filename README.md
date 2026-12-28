@@ -3,7 +3,7 @@
 [![KiteAI Ecosystem](https://img.shields.io/badge/Ecosystem-KiteAI-blue.svg)](https://gokite.ai)
 [![Protocol](https://img.shields.io/badge/Protocol-x402-purple.svg)](https://x402.org)
 [![Network](https://img.shields.io/badge/Network-Kite_Testnet_(2368)-green.svg)](https://rpc-testnet.gokite.ai)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 > Decentralized RAG Knowledge Graph Indexer with Automated Query Fee Collection
 
@@ -80,6 +80,18 @@ const result = engine.processOperation({
 
 console.log("Execution Digest:", result.payloadDigest);
 ```
+
+---
+
+## 🛡️ Input Validation & Error Handling
+
+The engine validates its inputs at the boundaries so misconfiguration surfaces early with a descriptive error instead of failing silently mid-settlement:
+
+* **Configuration checks** — `initialize()` rejects an empty `agentId`, a malformed `accountAddress`, a missing `rpcEndpoint`, a non-positive `timeoutMs`, or a negative `settlementThreshold`.
+* **Operation checks** — `processOperation()` requires a non-empty `action` string and a plain-object `parameters` payload, and rejects unknown/unsupported actions before any fee is quoted.
+* **Payment checks** — a missing or malformed `X-Payment-Receipt` header returns an HTTP 402 challenge rather than throwing an unhandled exception.
+
+All validation errors are thrown as standard `Error` instances with actionable messages, so callers can catch and retry safely.
 
 ---
 
