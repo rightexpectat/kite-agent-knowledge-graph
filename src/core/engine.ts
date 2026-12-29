@@ -57,6 +57,11 @@ export class AgentKnowledgeGraph {
     if (payloadStr === undefined || payloadStr.length === 0) {
       throw new TypeError("[AgentKnowledgeGraph] payload must be serializable to a non-empty string");
     }
+    // Edge case: an object with no own enumerable properties serializes to "{}".
+    // Treat it as non-content so callers cannot mint a digest for an empty payload.
+    if (payloadStr === "{}") {
+      throw new TypeError("[AgentKnowledgeGraph] payload must contain at least one serializable property");
+    }
     return crypto.createHash("sha256").update(payloadStr).digest("hex");
   }
 
