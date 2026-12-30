@@ -80,8 +80,9 @@ export class X402PaymentHandler {
     if (typeof receipt.payee !== "string" || typeof req.payee !== "string") return false;
     if (receipt.payee.toLowerCase() !== req.payee.toLowerCase()) return false;
     if (typeof receipt.amount !== "bigint" || typeof req.amount !== "bigint") return false;
+    if (receipt.amount <= 0n || req.amount < 0n) return false;
     if (receipt.amount < req.amount) return false;
-    if (!Number.isFinite(req.expiry) || Date.now() > req.expiry) return false;
+    if (!Number.isFinite(req.expiry) || req.expiry <= 0 || Date.now() > req.expiry) return false;
     return Boolean(receipt.signature && receipt.signature.length > 0);
   }
 }
