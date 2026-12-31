@@ -82,6 +82,8 @@ export class X402PaymentHandler {
     if (typeof receipt.amount !== "bigint" || typeof req.amount !== "bigint") return false;
     if (receipt.amount <= 0n || req.amount < 0n) return false;
     if (receipt.amount < req.amount) return false;
+    if (typeof receipt.signature !== "string" || receipt.signature.trim().length === 0) return false;
+    if (!Number.isFinite(receipt.timestamp) || receipt.timestamp <= 0) return false;
     if (!Number.isFinite(req.expiry) || req.expiry <= 0 || Date.now() > req.expiry) return false;
     return Boolean(receipt.signature && receipt.signature.length > 0);
   }
