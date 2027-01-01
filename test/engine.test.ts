@@ -39,6 +39,13 @@ function runTests() {
   assert.strictEqual(receipt.payer, config.accountAddress);
   assert.ok(handler.verifyReceipt(receipt, requirement));
 
+  // Test 2a: Receipt must not verify against a mismatched amount
+  const mismatchedRequirement: X402PaymentRequirement = {
+    ...requirement,
+    amount: requirement.amount + 1n,
+  };
+  assert.strictEqual(handler.verifyReceipt(receipt, mismatchedRequirement), false);
+
   // Test 2b: Expired requirement must be rejected
   const expiredRequirement: X402PaymentRequirement = {
     ...requirement,
