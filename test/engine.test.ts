@@ -22,6 +22,13 @@ function runTests() {
   assert.strictEqual(op.status, "PENDING");
   assert.ok(op.id.startsWith("op_"));
 
+  // Test 1a: Empty action must be rejected before creating a record
+  assert.throws(
+    () => engine.processOperation({ action: "   " }),
+    /action/i,
+    "expected processOperation to reject an empty action"
+  );
+
   // Test 2: x402 receipt generation & verification
   const handler = new X402PaymentHandler("test-key", config.accountAddress);
   const requirement: X402PaymentRequirement = {
